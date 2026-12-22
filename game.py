@@ -184,9 +184,6 @@ class EscapeGame:
         
         self.game_map = Map(default_grid)
         self.player = Player()
-        for _ in range(3):  # ランダムな"0"の位置に鍵を配置（なおrange(3)は仮設定）
-            x, y = self.get_random_zero(self.game_map.get_map())
-            self.game_map.set_tile(x, y, "K")
         self.font = pg.font.Font(None, 60)
         self.sub_font = pg.font.Font(None, 36)
         self.state = "TITLE"
@@ -216,6 +213,17 @@ class EscapeGame:
         """
         if new_grid is not None:
             self.change_map(new_grid)
+
+        # 前回配置した鍵を通路に再配置
+        grid = self.game_map.get_map()
+
+        for y, row in enumerate(grid):
+            for x, tile in enumerate(row):
+                if tile == "K":
+                    self.game_map.set_tile(x, y, "0")
+
+        # 鍵を再配置
+        self.place_keys(3)
             
         # スタート位置 (S) を探してプレイヤーを配置
         grid = self.game_map.get_map()
@@ -264,10 +272,26 @@ class EscapeGame:
         ]
         return random.choice(zero_coords)  # random.choiceでランダムに選ばれたindexを返す
 
+    def place_keys(self, count: int = 3) -> None:
+        """
+        プログラム：マップ内の通路に鍵を無作為に配置する。
+        引数：count(配置する鍵の数)
+        戻り値：なし
+        """
+        for _ in range(count):
+            grid = self.game_map.get_map()
+            x, y = self.get_random_zero(grid)
+            self.game_map.set_tile(x, y, "K")
+
     def update(self) -> None:
         """状態更新および判定関数"""
         if self.state == "PLAYING":
-            if self.get_player_tile_code() == "G" and not any("K" in row for row in self.game_map.get_map()):  # クリア条件にマップ内に"K"が一つもないことを追加
+            px, py = self.player.get_pos()  # playerの現在座標を取得し変数に格納
+            if self.game_map.get_tile(px, py) == "K":  # playerの現在座標が"K"上の場合、"K"マスを"0"に置き換え
+                self.game_map.set_tile(px, py, "0")
+
+            if self.get_player_tile_code() == "G" and not any(
+                "K" in row for row in self.game_map.get_map()):  # クリア条件にマップ内に"K"が一つもないことを追加
                 self.game_clear()
 
     def handle_input(self, event: pg.event.Event) -> None:
@@ -340,9 +364,6 @@ class EscapeGame:
                     pg.quit()
                     sys.exit()
                 self.handle_input(event)
-                px, py = self.player.get_pos()  # playerの現在座標を取得し変数に格納
-                if self.game_map.get_tile(px, py) == "K":  # playerの現在座標が"K"上の場合、"K"マスを"0"に置き換え
-                    self.game_map.set_tile(px, py, "0")
             self.update()
             self.draw()
             self.clock.tick(30)
