@@ -22,6 +22,8 @@ class Map:
         self.register_tile_code("0", {"name": "なし", "passable": True, "color": (230, 230, 230)})
         self.register_tile_code("S", {"name": "スタート", "passable": True, "color": (100, 220, 100)})
         self.register_tile_code("G", {"name": "ゴール", "passable": True, "color": (255, 215, 0)})
+        # 鍵コードの生成（サイズをTILE_SIZEの40*40ピクセルに設定）
+        self.register_tile_code("K", {"name": "鍵", "passable": True, "img": pg.transform.scale(pg.image.load("fig/key.png"), (TILE_SIZE, TILE_SIZE))})
 
         # 地図データの設定
         self.set_grid(grid)
@@ -247,7 +249,7 @@ class EscapeGame:
     def update(self) -> None:
         """状態更新および判定関数"""
         if self.state == "PLAYING":
-            if self.get_player_tile_code() == "G":
+            if self.get_player_tile_code() == "G" and not any("K" in row for row in self.game_map.get_map()):  # クリア条件にマップ内に"K"が一つもないことを追加
                 self.game_clear()
 
     def handle_input(self, event: pg.event.Event) -> None:
@@ -313,13 +315,16 @@ class EscapeGame:
 
     def run(self) -> None:
         """メインループ"""
+        # game.game_map.set_tile(5, 3, "K")  # 任意の座標にKを配置
         while True:
             for event in pg.event.get():
                 if event.type == pg.QUIT:
                     pg.quit()
                     sys.exit()
                 self.handle_input(event)
-
+                px, py = self.player.get_pos()  # playerの現在座標を取得し変数に格納
+                if self.game_map.get_tile(px, py) == "K":  # playerの現在座標が"K"上の場合、"K"マスを"0"に置き換え
+                    self.game_map.set_tile(px, py, "0")
             self.update()
             self.draw()
             self.clock.tick(30)
