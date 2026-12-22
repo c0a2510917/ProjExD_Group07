@@ -24,7 +24,7 @@ class Map:
         self.register_tile_code("S", {"name": "スタート", "passable": True, "color": (100, 220, 100)})
         self.register_tile_code("G", {"name": "ゴール", "passable": True, "color": (255, 215, 0)})
         # 鍵コードの生成（サイズをTILE_SIZEの40*40ピクセルに設定）
-        self.register_tile_code("K", {"name": "鍵", "passable": True, "img": pg.transform.scale(pg.image.load("fig/key.png"), (TILE_SIZE, TILE_SIZE))})
+        self.register_tile_code("4K", {"name": "鍵", "passable": True, "img": pg.transform.scale(pg.image.load("fig/key.png"), (TILE_SIZE, TILE_SIZE))})
 
         # 地図データの設定
         self.set_grid(grid)
