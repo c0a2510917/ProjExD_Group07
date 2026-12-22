@@ -1,6 +1,7 @@
 import os
 import sys
 import pygame as pg
+import random
 
 # カレントディレクトリの設定
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -183,6 +184,9 @@ class EscapeGame:
         
         self.game_map = Map(default_grid)
         self.player = Player()
+        for _ in range(3):  # ランダムな"0"の位置に鍵を配置（なおrange(3)は仮設定）
+            x, y = self.get_random_zero(self.game_map.get_map())
+            self.game_map.set_tile(x, y, "K")
         self.font = pg.font.Font(None, 60)
         self.sub_font = pg.font.Font(None, 36)
         self.state = "TITLE"
@@ -245,6 +249,20 @@ class EscapeGame:
         """現在のプレイヤーの足元にあるタイルコードを取得する関数"""
         pos = self.player.get_pos()
         return self.game_map.get_tile(pos[0], pos[1])
+
+    def get_random_zero(self, grid: list[list[str]]) -> tuple[int, int]:
+        """
+        プログラム：マップ内の "0" の座標を無作為に1つ取得する。
+        引数：grid（2次元のタイルコードリスト）
+        戻り値：(x, y)無作為に選択されたタイルの座標
+        """
+        zero_coords = [
+            (x, y)
+            for y, row in enumerate(grid)
+            for x, tile in enumerate(row)
+            if tile == "0"
+        ]
+        return random.choice(zero_coords)  # random.choiceでランダムに選ばれたindexを返す
 
     def update(self) -> None:
         """状態更新および判定関数"""
