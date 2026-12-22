@@ -272,7 +272,8 @@ game.game_map.set_grid(map_data_b)
 | `__init__` | `cols: int = 15`, `rows: int = 7` | `None` | Pygameの初期化、画面・マップ・プレイヤーの生成 |
 | `start_game` | なし | `None` | プレイヤーを初期位置に配置してゲームを開始 |
 | `get_player_tile_code` | なし | `str` | プレイヤーの現在位置にあるタイルコードを取得 |
-| `get_random_zero` | `self.game_map.get_map()` | `tuple(int, int)` | マップ内の "0" の座標を無作為に1つ取得 | 
+| `get_random_zero` | `grid: self.game_map.get_map()` | `tuple(int, int)` | マップ内の "0" の座標を無作為に1つ取得 | 
+| `place_keys` | `count: int` | `None` | マップ内の通路に鍵を無作為に配置 |
 | `update` | なし | `None` | ゲーム状態を更新 |
 | `handle_input` | `event: pg.event.Event` | `None` | キーボード入力を処理 |
 | `game_over` | なし | `None` | ゲームオーバー状態へ移行 |
@@ -282,6 +283,7 @@ game.game_map.set_grid(map_data_b)
 | `reset_game` | `new_grid: list[list[str]] \| None` | `None` | ゲーム状態を初期化 |
 | `update_screen_size` | なし | `None` | マップサイズに合わせてウィンドウを調整 |
 <!--2026/12/22 17:45 佐藤 新たに作成した関数の追記(get_random_zero)-->
+<!--2026/12/22 18:31 佐藤 新たに作成した関数の追記(place_keys)-->
 なお、`self.cnt` は `PLAYING` 中のフレーム数の累計を示す。 `TITLE` でリセットされる。
 
 #### ゲーム状態
